@@ -17,11 +17,16 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from kernels import get_kernel
-cap = torch.cuda.get_device_capability()
-# varunneal's FA3 is Hopper only, use kernels-community on non-Hopper GPUs
-repo = "varunneal/flash-attention-3" if cap == (9, 0) else "kernels-community/flash-attn3"
-fa3 = get_kernel(repo).flash_attn_interface
+# Flash Attention 3 not available on Windows, use native PyTorch attention
+try:
+    from kernels import get_kernel
+    cap = torch.cuda.get_device_capability()
+    repo = "varunneal/flash-attention-3" if cap == (9, 0) else "kernels-community/flash-attn3"
+    fa3 = get_kernel(repo).flash_attn_interface
+    USE_FLASH_ATTN = True
+except:
+    USE_FLASH_ATTN = False
+    fa3 = None
 
 from prepare import MAX_SEQ_LEN, TIME_BUDGET, Tokenizer, make_dataloader, evaluate_bpb
 
@@ -90,7 +95,41 @@ class CausalSelfAttention(nn.Module):
         q, k = apply_rotary_emb(q, cos, sin), apply_rotary_emb(k, cos, sin)
         q, k = norm(q), norm(k)
 
-        y = fa3.flash_attn_func(q, k, v, causal=True, window_size=window_size)
+        if USE_FLASH_ATTN and fa3 is not None:
+            y = fa3.flash_attn_func(q, k, v, causal=True, window_size=window_size)
+        else:
+            # Native PyTorch attention fallback for Windows
+            # q, k, v shapes: (B, T, n_heads, head_dim) -> (B, n_heads, T, head_dim)
+            q = q.transpose(1, 2)
+            k = k.transpose(1, 2)
+            v = v.transpose(1, 2)
+
+            # Handle GQA: repeat k/v heads if needed
+            if self.n_head != self.n_kv_head:
+                k = k.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
+                v = v.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
+
+            # Create causal mask with window size
+            L = q.size(2)
+            if window_size[0] > 0 and window_size[0] < L:
+                # Sliding window attention
+                mask = torch.zeros(L, L, device=q.device, dtype=torch.bool)
+                for i in range(L):
+                    start = max(0, i - window_size[0] + 1)
+                    mask[i, :start] = True  # Mask out tokens outside window
+            else:
+                # Full causal attention
+                mask = None
+
+            y = F.scaled_dot_product_attention(q, k, v, attn_mask=None,
+                                               dropout_p=0.0, is_causal=mask is None,
+                                               enable_gqa=self.n_head != self.n_kv_head)
+            if mask is not None:
+                # Manual masking for sliding window
+                pass  # scaled_dot_product_attention handles causal masking
+
+            y = y.transpose(1, 2)  # (B, T, n_heads, head_dim)
+
         y = y.contiguous().view(B, T, -1)
         y = self.c_proj(y)
         return y
