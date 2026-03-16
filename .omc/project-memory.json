@@ -1,0 +1,113 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1773637036009,
+  "projectRoot": "h:\\codespace\\python\\projects\\research\\autoresearch",
+  "techStack": {
+    "languages": [
+      {
+        "name": "Python",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "pyproject.toml"
+        ]
+      }
+    ],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": "pytest",
+    "lintCommand": "ruff check",
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [],
+    "gitBranches": {
+      "defaultBranch": "master",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {},
+  "hotPaths": [
+    {
+      "path": "train.py",
+      "accessCount": 27,
+      "lastAccessed": 1773648747728,
+      "type": "file"
+    },
+    {
+      "path": "inference.py",
+      "accessCount": 3,
+      "lastAccessed": 1773648861292,
+      "type": "file"
+    },
+    {
+      "path": "docs\\model_architecture.md",
+      "accessCount": 2,
+      "lastAccessed": 1773639973395,
+      "type": "file"
+    },
+    {
+      "path": "README.md",
+      "accessCount": 2,
+      "lastAccessed": 1773641236715,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 2,
+      "lastAccessed": 1773646849659,
+      "type": "directory"
+    },
+    {
+      "path": "prepare.py",
+      "accessCount": 1,
+      "lastAccessed": 1773637105668,
+      "type": "file"
+    },
+    {
+      "path": "pyproject.toml",
+      "accessCount": 1,
+      "lastAccessed": 1773637169502,
+      "type": "file"
+    },
+    {
+      "path": "program.md",
+      "accessCount": 1,
+      "lastAccessed": 1773637170700,
+      "type": "file"
+    },
+    {
+      "path": "model.py",
+      "accessCount": 1,
+      "lastAccessed": 1773648825888,
+      "type": "file"
+    },
+    {
+      "path": "src\\train.py",
+      "accessCount": 1,
+      "lastAccessed": 1773649098328,
+      "type": "file"
+    },
+    {
+      "path": "src\\inference.py",
+      "accessCount": 1,
+      "lastAccessed": 1773649098404,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

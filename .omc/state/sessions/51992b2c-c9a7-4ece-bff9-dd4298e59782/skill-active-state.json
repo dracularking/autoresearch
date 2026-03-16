@@ -1,0 +1,10 @@
+{
+  "active": true,
+  "skill_name": "using-superpowers",
+  "session_id": "51992b2c-c9a7-4ece-bff9-dd4298e59782",
+  "started_at": "2026-03-16T04:57:57.016Z",
+  "last_checked_at": "2026-03-16T05:01:02.218Z",
+  "reinforcement_count": 1,
+  "max_reinforcements": 3,
+  "stale_ttl_ms": 300000
+}
